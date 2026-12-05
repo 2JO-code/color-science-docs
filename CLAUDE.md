@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 色管理 (カラーサイエンス) のドキュメントサイト。GitHub Pages でそのまま公開する静的 HTML。
-ツール本体は隣のリポジトリ `../dev-colormanagement` (colorchart)。
+ツール本体は隣のリポジトリ `../dev-colormanagement` (colorbench。デジタルコンテンツのカラーマネジメントの道具集)。
 
 **Claude Code は基本的に `../dev-colormanagement` をメインの作業ディレクトリとして使い、このリポジトリはそこから編集する。**
 2 つのリポジトリの関係・作業の流れ・コミットの分け方は `../dev-colormanagement/CLAUDE.md` の
@@ -20,16 +20,19 @@
 - `knowledge.html` — 用語と考え方。人ではなく Claude が HTML を直接書く前提
 - `assets/style.css` — index / knowledge 共通の見た目 (色はすべて `:root` の変数。ダークモード対応)
 - `reports/` — ツールが自動生成するレポート (HTML + JSON)。**手で編集しない**。
-  作り直しはツール側で `colorchart reference --out ../color-science-docs/reports/charts.html` など
+  作り直しはツール側で `colorbench chart reference --out ../color-science-docs/reports/charts.html` など
 - `tools/` — ツールが自動生成する、ブラウザで動くページ (HTML + JSON)。**手で編集しない**。
-  `lab-rgb.html` (Lab ⇔ RGB 変換) は、ツール側で `colorchart converter --out ../color-science-docs/tools/lab-rgb.html`
+  `lab-rgb.html` (Lab ⇔ RGB 変換) は、ツール側で `colorbench converter build --out ../color-science-docs/tools/lab-rgb.html`
+- `reports/` と `tools/` はフォルダを分けず平らに置く (公開中の URL を変えない)
 
 ## 書き方の約束
 
 - 外部ファイル (フォント・CDN・画像 URL) は読み込まない。オフラインでも同じ表示にする
 - 章・小見出し・用語索引には英字の固定 id を付け、**見出しの文言を変えても id は変えない**。
-  ツール側 (`dev-colormanagement/src/colorchart/reference_html.py` の `KNOWLEDGE_ANCHORS`) が
+  ツール側 (`dev-colormanagement/src/colorbench/report/knowledge.py` の `KNOWLEDGE_ANCHORS` など) が
   `knowledge.html#<id>` にリンクしており、テストで実在を確かめている。id を変える・消すときはツール側も直す
 - 用語索引 (`#glossary`) の表の 1 列目は用語名だけを書く (ツール側テストが照合する)
 - 色の数値・規格の値を書くときは出典 (規格名・ライブラリ名) を添える
 - スマホ幅 (375px) でも横にはみ出さない。広い表は `.table-wrap` で囲んで横スクロールにする
+- トップページは「ナレッジ / ツール / レポート」の種類別に並べ、ツールとレポートのカードには対象分野の印
+  (`<span class="tag">Web</span>` など。分野は Web・写真・映像・印刷) を付ける

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>色管理ドキュメント</title>
-<meta name="description" content="色管理 (カラーマネジメント) の用語と考え方、カラーチャートのレポート。">
+<meta name="description" content="色管理 (カラーマネジメント) の用語と考え方、ツール colorbench のレポートと道具。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -20,8 +20,10 @@
 <main>
 <h1>色管理ドキュメント</h1>
 
-<p class="lead">カラーチャート生成ツール <a href="https://github.com/2JO-code/dev-colormanagement">colorchart</a> を支える、
-色の知識と検証レポートをまとめたサイトです。色の基準は ICC D50、色順応は Bradford で統一しています。</p>
+<p class="lead">デジタルコンテンツのカラーマネジメントの道具集 <a href="https://github.com/2JO-code/dev-colormanagement">colorbench</a> を支える、
+色の知識と検証レポートをまとめたサイトです。対象は Web・写真・映像・印刷。
+白の基準と色順応は分野ごとに決めています (写真・画像・印刷・Web の Lab は ICC D50 + Bradford、映像は各規格に従う)。</p>
+<p class="note">ツールとレポートのカードには、主に役立つ分野の印 (Web / 写真 / 映像 / 印刷) を付けています。</p>
 
 <h2 id="knowledge">ナレッジ</h2>
 <div class="cards">
@@ -40,6 +42,7 @@
   <a class="card" href="tools/lab-rgb.html">
     <p class="card-title">Lab ⇔ RGB 変換</p>
     <p>Lab と RGB のコード値を相互に変換。sRGB / Display P3 / Adobe RGB、8 / 16 / 32bit、白色点 6 種に対応し、色域外と ΔE2000 も表示します。</p>
+    <p class="tags"><span class="tag">Web</span><span class="tag">写真</span></p>
   </a>
 </div>
 
@@ -50,6 +53,7 @@
   <a class="card" href="reports/charts.html">
     <p class="card-title">カラーチャート一覧</p>
     <p>全チャートの Lab 値を、6 種類の白色点 (D50 / D55 / D65 / D75 / A / C) ごとに。</p>
+    <p class="tags"><span class="tag">写真</span><span class="tag">印刷</span></p>
   </a>
 </div>
 
@@ -59,14 +63,17 @@
   <a class="card" href="reports/compare_colorchecker24_srgb.html">
     <p class="card-title">ColorChecker 24 × sRGB</p>
     <p>最もよく使われる 24 色カード。</p>
+    <p class="tags"><span class="tag">写真</span><span class="tag">Web</span></p>
   </a>
   <a class="card" href="reports/compare_colorchecker-sg_srgb.html">
     <p class="card-title">ColorChecker SG × sRGB</p>
     <p>カメラ校正用の 140 色版。</p>
+    <p class="tags"><span class="tag">写真</span></p>
   </a>
   <a class="card" href="reports/compare_gray-ramp_display-p3.html">
     <p class="card-title">グレー階調 × Display P3</p>
     <p>L* を等間隔に並べた 21 段のグレー。</p>
+    <p class="tags"><span class="tag">Web</span><span class="tag">写真</span><span class="tag">映像</span></p>
   </a>
 </div>
 </main>

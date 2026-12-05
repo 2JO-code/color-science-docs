@@ -202,6 +202,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .card:hover { border-color: var(--accent); }
 .card-title { font-weight: 700; color: var(--accent); margin: 0 0 0.25rem; }
 .card p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+/* 対象分野の印 (Web / 写真 / 映像 / 印刷) */
+.card .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
+.tag {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
 
 .top-link { font-size: 0.9rem; margin-top: 3rem; }
 

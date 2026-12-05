@@ -20,7 +20,7 @@
 <main>
 <h1 id="top">色管理のナレッジ — 用語と考え方</h1>
 
-<p class="lead">colorchart を理解するのに必要な色の知識を、基礎から順にまとめました。
+<p class="lead">colorbench (色管理の道具集) を理解するのに必要な色の知識を、基礎から順にまとめました。
 上から順に読むと、最後の「<a href="#reliability">10. このツールの信頼性の考え方</a>」につながる構成です。
 各章の終わりに <strong>「このツールでは」</strong> として、コードのどこに対応するかを書いています。</p>
 
@@ -80,7 +80,7 @@
 
 <p>同じ色でも、色空間が違えばコード値は変わります。たとえば ColorChecker の cyan は、sRGB では表せない (色域外) のに、Display P3 なら表せます。</p>
 
-<div class="in-tool"><p><span class="label">このツールでは</span>: <code>--space</code> で色空間を選びます。対応表は <code>src/colorchart/spaces.py</code> の <code>SPACES</code> です。</p></div>
+<div class="in-tool"><p><span class="label">このツールでは</span>: <code>--space</code> で色空間を選びます。対応表は <code>src/colorbench/core/spaces.py</code> の <code>SPACES</code> です。</p></div>
 </section>
 
 <!-- ============================================================ 2 -->
@@ -117,7 +117,7 @@
 </ul>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: すべての基準値を Lab で持っています (<code>src/colorchart/patches.py</code> の <code>Patch.lab</code>)。
+<p><span class="label">このツールでは</span>: すべての基準値を Lab で持っています (<code>src/colorbench/core/patchsets.py</code> の <code>Patch.lab</code>)。
 <code>gray-ramp</code> は L* を 0〜100 で等間隔に並べたものなので、<strong>見た目の明るさが等間隔</strong>のグレーになります。</p>
 </div>
 </section>
@@ -160,9 +160,9 @@
 <p>方法が違うと、結果の数値がわずかに変わります。そのため、<strong>どの方法を使ったかを固定して記録すること</strong>が信頼性につながります。</p>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: 基準の白は ICC D50、色順応は Bradford に統一しています (<code>spaces.py</code> の <code>D50_XY</code> と <code>CAT</code>)。
+<p><span class="label">このツールでは</span>: チャートなど写真・画像 (ICC) 系の道具では、基準の白は ICC D50、色順応は Bradford に統一しています (<code>core/spaces.py</code> の <code>D50_XY</code> と <code>CAT</code>)。
 D65 の色空間 (sRGB など) に書き出すときは、Bradford で D50 → D65 に換算しています。
-JSON の <code>reference_white</code> と <code>chromatic_adaptation</code> に、何を使ったかを記録しています。</p>
+JSON の <code>color</code> の <code>reference_white</code> と <code>chromatic_adaptation</code> に、何を使ったかを記録しています。</p>
 </div>
 
 <h3 id="white-list">白色点の一覧<a class="anchor" href="#white-list" aria-label="この節へのリンク">#</a></h3>
@@ -244,9 +244,9 @@ A は赤い側の光が多く青い側が少ない、D65 は青い側も多い�
 <p>観測者が違うと、同じ分光データからでも XYZ が少し変わります。</p>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: <code>whitepoints.py</code> に 6 種類の白色点 (<code>WHITE_POINTS</code>) があります。方法 A は <code>adapt_lab</code>、方法 B は <code>spectral_lab</code> です。
+<p><span class="label">このツールでは</span>: <code>core/whitepoints.py</code> に 6 種類の白色点 (<code>WHITE_POINTS</code>) があります。方法 A は <code>adapt_lab</code>、方法 B は <code>spectral_lab</code> です。
 観測者は CIE 1931 2° に統一しています (<code>OBSERVER</code>)。照明の分光分布と白色点の座標は、colour-science の CIE の定義から取っています。
-<code>colorchart reference</code> で作る一覧 (<a href="reports/charts.html">チャート一覧</a>) は、6 種類の白色点すべてについて Lab 値を載せています。</p>
+<code>colorbench chart reference</code> で作る一覧 (<a href="reports/charts.html">チャート一覧</a>) は、6 種類の白色点すべてについて Lab 値を載せています。</p>
 </div>
 </section>
 
@@ -310,7 +310,7 @@ A は赤い側の光が多く青い側が少ない、D65 は青い側も多い�
 
 <div class="in-tool">
 <p><span class="label">このツールでは</span>: <code>lab_to_rgb</code> は <code>apply_cctf_encoding=True</code>、<code>rgb_to_lab</code> は <code>apply_cctf_decoding=True</code> として、カーブのかけ外しを colour-science に任せています。
-L*=50 が sRGB で 0.4664 (≒ 119/255) になることは、既知値テスト (<code>tests/test_spaces.py</code> の <code>test_srgb_mid_gray_known_value</code>) で確かめています。</p>
+L*=50 が sRGB で 0.4664 (≒ 119/255) になることは、既知値テスト (<code>tests/core/test_spaces.py</code> の <code>test_srgb_mid_gray_known_value</code>) で確かめています。</p>
 </div>
 </section>
 
@@ -445,8 +445,8 @@ JSON ではパッチごとの値が <code>delta_e00</code>、全体の値が <co
 </ul>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: <code>colorchecker24</code> プリセットは、colour-science に収録されている「2014 年 11 月以降」の基準値 (D50 の xyY) を Lab に変換して使っています (<code>patches.py</code> の <code>colorchecker24</code>)。
-JSON の <code>source</code> に出典を書いています。基準値が正しく読み込めているかは、既知値テスト (<code>tests/test_patches_render.py</code>) で確かめています。</p>
+<p><span class="label">このツールでは</span>: <code>colorchecker24</code> プリセットは、colour-science に収録されている「2014 年 11 月以降」の基準値 (D50 の xyY) を Lab に変換して使っています (<code>core/patchsets.py</code> の <code>colorchecker24</code>)。
+JSON の <code>source</code> に出典を書いています。基準値が正しく読み込めているかは、既知値テスト (<code>tests/core/test_patchsets.py</code>) で確かめています。</p>
 </div>
 
 <h3 id="charts">このツールのチャート<a class="anchor" href="#charts" aria-label="この節へのリンク">#</a></h3>
@@ -470,7 +470,7 @@ JSON の <code>source</code> に出典を書いています。基準値が正し
 <section>
 <h2 id="reliability">10. このツールの信頼性の考え方<a class="anchor" href="#reliability" aria-label="この章へのリンク">#</a></h2>
 
-<p>ここまでの知識をもとに、colorchart がなぜこう作られているかをまとめます (ツールの <code>CLAUDE.md</code> の「色管理の約束事」を説明したものです)。</p>
+<p>ここまでの知識をもとに、colorbench がなぜこう作られているかをまとめます (ツールの <code>CLAUDE.md</code> の「色管理の約束事」を説明したものです)。</p>
 
 <h3 id="rule-1">約束 1. 基準値は Lab (D50) で持つ<a class="anchor" href="#rule-1" aria-label="この節へのリンク">#</a></h3>
 
@@ -480,6 +480,7 @@ JSON の <code>source</code> に出典を書いています。基準値が正し
 <h3 id="rule-2">約束 2. 白と色順応の方法を固定する (D50 + Bradford)<a class="anchor" href="#rule-2" aria-label="この節へのリンク">#</a></h3>
 
 <p>方法を混ぜると、数値が少しずつずれて、どこでずれたのか追えなくなります。1 つに固定し、JSON に記録します。</p>
+<p>写真・画像 (ICC)・印刷・Web の Lab は D50 + Bradford です。映像 (Rec.709・Rec.2020・ACES など) は規格ごとに白と換算方法が決まっているので、その規格に従います (規格に定めが無ければ Bradford)。どの場合も、使った白と方法を JSON の <code>color</code> に記録します。</p>
 
 <h3 id="rule-3">約束 3. 色変換は実績のあるライブラリ (colour-science) に任せる<a class="anchor" href="#rule-3" aria-label="この節へのリンク">#</a></h3>
 
