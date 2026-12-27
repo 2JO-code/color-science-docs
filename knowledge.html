@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>色管理のナレッジ</title>
-<meta name="description" content="色空間、Lab、白色点と色順応、ガンマ、量子化、ΔE2000 など、色管理の用語と考え方を基礎から順にまとめたページ。">
+<meta name="description" content="色空間、Lab、白色点と色順応、ガンマ、量子化、ΔE2000、映像と HDR など、色管理の用語と考え方を基礎から順にまとめたページ。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -21,8 +21,8 @@
 <h1 id="top">色管理のナレッジ — 用語と考え方</h1>
 
 <p class="lead">colorbench (色管理の道具集) を理解するのに必要な色の知識を、基礎から順にまとめました。
-上から順に読むと、最後の「<a href="#reliability">10. このツールの信頼性の考え方</a>」につながる構成です。
-各章の終わりに <strong>「このツールでは」</strong> として、コードのどこに対応するかを書いています。</p>
+上から順に読むと、最後の「<a href="#reliability">11. このツールの信頼性の考え方</a>」につながる構成です。
+各章の終わりに <strong>「このツールでは」</strong> として、colorbench での扱いを書いています。</p>
 
 <p class="lead">ツールの操作方法は、ツールのリポジトリの
 <a href="https://github.com/2JO-code/dev-colormanagement/blob/main/docs/usage.md">usage.md</a> を見てください。</p>
@@ -39,6 +39,7 @@
     <li><a href="#clip">量子化とクリップ</a></li>
     <li><a href="#delta-e">ΔE2000 — 色の差を測る</a></li>
     <li><a href="#colorchecker">ColorChecker</a></li>
+    <li><a href="#video">映像と HDR</a></li>
     <li><a href="#reliability">このツールの信頼性の考え方</a></li>
   </ol>
   <p style="margin:0.5rem 0 0"><a href="#glossary">用語索引</a></p>
@@ -78,9 +79,13 @@
 </tbody>
 </table></div>
 
+<p>映像・CG で使う色空間 (Rec.709、Rec.2020、ACES など) は <a href="#video">10 章</a>で説明します。</p>
+
 <p>同じ色でも、色空間が違えばコード値は変わります。たとえば ColorChecker の cyan は、sRGB では表せない (色域外) のに、Display P3 なら表せます。</p>
 
-<div class="in-tool"><p><span class="label">このツールでは</span>: <code>--space</code> で色空間を選びます。対応表は <code>src/colorbench/core/spaces.py</code> の <code>SPACES</code> です。</p></div>
+<div class="in-tool">
+<p><span class="label">このツールでは</span>: <code>--space</code> で色空間を選びます。選べる名前は <a href="https://github.com/2JO-code/dev-colormanagement/blob/main/docs/commands.md#色空間">commands.md の「色空間」</a>にあります。</p>
+</div>
 </section>
 
 <!-- ============================================================ 2 -->
@@ -131,13 +136,14 @@
 <p>「白」にもいろいろあります。昼の青っぽい白と、夕方の黄色っぽい白は違う色です。
 色の世界では、基準になる白を<strong>標準イルミナント</strong> (標準の光) で表します。</p>
 
-<div class="table-wrap"><table>
-<thead><tr><th>名前</th><th>おおよその色温度</th><th>どんな光か</th><th>主な使われ方</th></tr></thead>
-<tbody>
-<tr><td>D65</td><td>6500 K</td><td>曇り空の昼光。やや青み</td><td>sRGB・Display P3・Adobe RGB の白、ディスプレイ</td></tr>
-<tr><td>D50</td><td>5000 K</td><td>晴れた日の昼光。やや黄み</td><td>印刷、ICC の PCS (<a href="#icc">4 章</a>)</td></tr>
-</tbody>
-</table></div>
+<p>色管理で特によく使うのは、次の 2 つです。</p>
+
+<ul>
+<li><strong>D65</strong>: ディスプレイの白。やや青みがあります</li>
+<li><strong>D50</strong>: 印刷と ICC の PCS (<a href="#icc">4 章</a>) の白。やや黄みがあります</li>
+</ul>
+
+<p>数字は光の色温度を表します。D65 はおよそ 6500 K、D50 はおよそ 5000 K です。ほかの白は<a href="#white-list">白色点の一覧</a>にあります。</p>
 
 <p class="note">(K = ケルビン。光の色を温度で表したもの。数字が大きいほど青白い)</p>
 
@@ -160,7 +166,7 @@
 <p>方法が違うと、結果の数値がわずかに変わります。そのため、<strong>どの方法を使ったかを固定して記録すること</strong>が信頼性につながります。</p>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: チャートなど写真・画像 (ICC) 系の道具では、基準の白は ICC D50、色順応は Bradford に統一しています (<code>core/spaces.py</code> の <code>D50_XY</code> と <code>CAT</code>)。
+<p><span class="label">このツールでは</span>: 基準の Lab の白は ICC D50、色順応は Bradford に統一しています。
 D65 の色空間 (sRGB など) に書き出すときは、Bradford で D50 → D65 に換算しています。
 JSON の <code>color</code> の <code>reference_white</code> と <code>chromatic_adaptation</code> に、何を使ったかを記録しています。</p>
 </div>
@@ -174,7 +180,7 @@ JSON の <code>color</code> の <code>reference_white</code> と <code>chromatic
 <tbody>
 <tr><td>D50</td><td>5000 K</td><td>晴れた日の昼光。やや黄み</td><td>印刷、ICC の PCS。<strong>このツールの基準</strong></td></tr>
 <tr><td>D55</td><td>5500 K</td><td>D50 と D65 の中間の昼光</td><td>写真 (昼光用フィルム・ストロボ)</td></tr>
-<tr><td>D65</td><td>6500 K</td><td>曇り空の昼光。やや青み</td><td>ディスプレイ、sRGB、テレビ</td></tr>
+<tr><td>D65</td><td>6500 K</td><td>曇り空の昼光。やや青み</td><td>ディスプレイ、テレビ、sRGB・Display P3・Adobe RGB</td></tr>
 <tr><td>D75</td><td>7500 K</td><td>北向きの窓から入る空の光。青みが強い</td><td>色見本を比べる観察ブース</td></tr>
 <tr><td>A</td><td>2856 K</td><td>白熱電球。オレンジ色の強い光</td><td>室内照明の代表、測定器の検査</td></tr>
 <tr><td>C</td><td>約 6774 K</td><td>昔の昼光の標準 (D65 より前に使われた)</td><td>古い規格・古い測定値</td></tr>
@@ -244,9 +250,8 @@ A は赤い側の光が多く青い側が少ない、D65 は青い側も多い�
 <p>観測者が違うと、同じ分光データからでも XYZ が少し変わります。</p>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: <code>core/whitepoints.py</code> に 6 種類の白色点 (<code>WHITE_POINTS</code>) があります。方法 A は <code>adapt_lab</code>、方法 B は <code>spectral_lab</code> です。
-観測者は CIE 1931 2° に統一しています (<code>OBSERVER</code>)。照明の分光分布と白色点の座標は、colour-science の CIE の定義から取っています。
-<code>colorbench chart reference</code> で作る一覧 (<a href="reports/charts.html">チャート一覧</a>) は、6 種類の白色点すべてについて Lab 値を載せています。</p>
+<p><span class="label">このツールでは</span>: 分光計算の観測者は CIE 1931 2° に統一しています。照明の分光分布と白色点の座標は、colour-science の CIE の定義から取っています。
+<a href="reports/charts.html">チャート一覧</a>には、6 種類の白色点すべての Lab 値を載せています。方法 B の値があるのは、分光データを持つチャートだけです。</p>
 </div>
 </section>
 
@@ -274,7 +279,8 @@ A は赤い側の光が多く青い側が少ない、D65 は青い側も多い�
 
 <div class="in-tool">
 <p><span class="label">このツールでは</span>: 基準値を PCS と同じ「D50 基準の Lab」で持っています。
-<code>sRGB</code> を選んだときだけ、PNG に sRGB の ICC プロファイルを埋め込みます (<code>render.py</code> の <code>_icc_bytes</code>)。</p>
+ICC プロファイルを埋め込むのは、色空間に <code>srgb</code> を選んだ PNG と TIFF だけです。
+EXR には ICC を入れられないので、代わりに原色と白色点を記録します。</p>
 </div>
 </section>
 
@@ -293,7 +299,7 @@ A は赤い側の光が多く青い側が少ない、D65 は青い側も多い�
 <thead><tr><th>呼び方</th><th>意味</th></tr></thead>
 <tbody>
 <tr><td>線形 (linear) な値</td><td>光の強さに比例した値。色の計算 (行列) はこちらで行う</td></tr>
-<tr><td>エンコード済み (非線形) の値</td><td>カーブをかけた値。画像ファイルに入っているのはこちら</td></tr>
+<tr><td>エンコード済み (非線形) の値</td><td>カーブをかけた値。PNG や JPEG など、多くの画像ファイルに入っているのはこちら</td></tr>
 </tbody>
 </table></div>
 
@@ -308,9 +314,14 @@ A は赤い側の光が多く青い側が少ない、D65 は青い側も多い�
 
 <p>例: 明るさ L*=50 の中間グレーは、光の強さとしては白の約 18% ですが、sRGB のコード値では約 119 (255 の約 47%) になります。</p>
 
+<p>CG や映画で使う <strong>EXR</strong> という画像形式は例外です。カーブをかけない<strong>リニア値</strong> (線形な値) で保存する決まりがあります。
+L*=50 のグレーは、sRGB のカーブをかけた値では 0.466、リニア値では 0.184 です。</p>
+
+<p>映像では、BT.1886・PQ・HLG という別のカーブも使います (<a href="#video-transfer">10 章</a>)。</p>
+
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: <code>lab_to_rgb</code> は <code>apply_cctf_encoding=True</code>、<code>rgb_to_lab</code> は <code>apply_cctf_decoding=True</code> として、カーブのかけ外しを colour-science に任せています。
-L*=50 が sRGB で 0.4664 (≒ 119/255) になることは、既知値テスト (<code>tests/core/test_spaces.py</code> の <code>test_srgb_mid_gray_known_value</code>) で確かめています。</p>
+<p><span class="label">このツールでは</span>: EXR だけをリニア値で書き、ほかの形式はカーブをかけた値で書きます。どちらで書いたかは、JSON の <code>transfer</code> に記録します。
+カーブの式は colour-science のものを使います。色域外のマイナスの値は、マイナスのまま残します。計算できない値になって、色域外だと見落とすのを防ぐためです。</p>
 </div>
 </section>
 
@@ -337,8 +348,8 @@ L*=50 が sRGB で 0.4664 (≒ 119/255) になることは、既知値テスト 
 <p>colour-science は、sRGB と Adobe RGB では規格書の行列を既定で使います。</p>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: グレーの正確さを優先して、<strong>導出行列に統一</strong>しています (<code>spaces.py</code> の <code>_space</code> で <code>use_derived_transformation_matrices(True)</code>)。
-どの色空間でも L*=50 のグレーが R=G=B になることを、テスト (<code>test_neutral_gray_stays_neutral</code>) で確かめています。</p>
+<p><span class="label">このツールでは</span>: グレーの正確さを優先して、<strong>導出行列に統一</strong>しています。
+どの色空間でも L*=50 のグレーが R=G=B になることを、テストで確かめています。</p>
 </div>
 </section>
 
@@ -348,7 +359,7 @@ L*=50 が sRGB で 0.4664 (≒ 119/255) になることは、既知値テスト 
 
 <h3 id="quantization">量子化 (quantization)<a class="anchor" href="#quantization" aria-label="この節へのリンク">#</a></h3>
 
-<p>計算で求めた RGB は <code>0.4664...</code> のような<strong>なめらかな数値</strong>です。画像ファイルには整数しか入らないので、段階のある値に丸めます。これを<strong>量子化</strong>といいます。</p>
+<p>計算で求めた RGB は <code>0.4664...</code> のような<strong>なめらかな数値</strong>です。PNG や多くの TIFF は色を整数で記録するので、段階のある値に丸めます。これを<strong>量子化</strong>といいます。</p>
 
 <ul>
 <li><strong>ビット深度</strong>: 1 色に何ビット使うか。8bit なら 2<sup>8</sup> = <strong>256 段階</strong> (0〜255)、16bit なら 65536 段階</li>
@@ -360,9 +371,6 @@ L*=50 が sRGB で 0.4664 (≒ 119/255) になることは、既知値テスト 
 </li>
 <li><strong>32bit (浮動小数)</strong>: 整数に丸めず、0〜1 の小数 (float32 = 有効数字およそ 7 桁の小数) のまま保存します。
   ずれは ΔE2000 で 0.0001 未満 (実測の最大は 0.00001 程度) で、実質ゼロです</li>
-<li><strong>リニアとガンマ補正</strong>: 画像の値には普通、暗い部分を細かく表すために「ガンマ補正」(明るさを曲線で変換すること) がかけてあります。
-  EXR では補正をかけない<strong>リニア値</strong> (光の量に比例した値) で保存する決まりがあり、このツールも EXR だけリニアで書きます。
-  例: L*=50 のグレーは、ガンマ補正済みの sRGB では 0.466、リニアでは 0.184 になります</li>
 </ul>
 
 <h3 id="half-up">四捨五入の方式 (half-up)<a class="anchor" href="#half-up" aria-label="この節へのリンク">#</a></h3>
@@ -384,13 +392,13 @@ L*=50 が sRGB で 0.4664 (≒ 119/255) になることは、既知値テスト 
 <p>色域外の色は、計算すると RGB が 0 未満や 1 を超えた値になります。
 例: ColorChecker の cyan を sRGB に変換すると <code>R = -0.178</code> になります。</p>
 
-<p>画像には 0〜1 の範囲しか入らないので、範囲の端に<strong>切り詰めます</strong> (<code>-0.178 → 0</code>)。これを<strong>クリップ</strong>といいます。
+<p>整数の画像には 0〜1 の範囲しか入らないので、範囲の端に<strong>切り詰めます</strong> (<code>-0.178 → 0</code>)。これを<strong>クリップ</strong>といいます。
 クリップすると色が変わるので、ΔE が大きくなります (cyan は 3.4)。</p>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: <code>spaces.py</code> の <code>quantize</code> で、<code>floor(値 × 255 + 0.5)</code> という式で half-up の四捨五入をしています。
-クリップしたパッチには必ず <code>clipped: true</code> の印を付け、画面にも警告を出します。<strong>色域外を黙って丸めない</strong>のが約束事です。
-動きはテスト <code>test_quantize_half_up_and_clip_flag</code> で確かめています。</p>
+<p><span class="label">このツールでは</span>: <code>floor(値 × 最大のコード値 + 0.5)</code> という式で、half-up の四捨五入をしています。最大のコード値は、8bit で 255、16bit で 65535 です。
+小数で保存する形式でも、0〜1 の範囲に切り詰めます。
+クリップしたパッチには必ず <code>clipped: true</code> の印を付け、画面にも警告を出します。<strong>色域外を黙って丸めない</strong>のが約束事です。</p>
 </div>
 </section>
 
@@ -428,8 +436,9 @@ L*=50 が sRGB で 0.4664 (≒ 119/255) になることは、既知値テスト 
 <p class="note">(あくまで目安です。色の種類や見る環境で変わります)</p>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: 基準の Lab と、コード値から計算し直した Lab の差を、colour-science の <code>delta_E(..., method="CIE 2000")</code> で計算しています (<code>spaces.py</code> の <code>encode</code>)。
-JSON ではパッチごとの値が <code>delta_e00</code>、全体の値が <code>summary.max_delta_e</code> と <code>summary.mean_delta_e</code> です。</p>
+<p><span class="label">このツールでは</span>: 基準の Lab と、コード値から計算し直した Lab の差を ΔE2000 で計算しています。
+JSON ではパッチごとの値が <code>delta_e00</code>、全体の値が <code>summary.max_delta_e</code> と <code>summary.mean_delta_e</code> です。
+HDR の映像では、<a href="#delta-ictcp">ΔICtCp</a> も併せて出します。</p>
 </div>
 </section>
 
@@ -445,30 +454,88 @@ JSON ではパッチごとの値が <code>delta_e00</code>、全体の値が <co
 </ul>
 
 <div class="in-tool">
-<p><span class="label">このツールでは</span>: <code>colorchecker24</code> プリセットは、colour-science に収録されている「2014 年 11 月以降」の基準値 (D50 の xyY) を Lab に変換して使っています (<code>core/patchsets.py</code> の <code>colorchecker24</code>)。
-JSON の <code>source</code> に出典を書いています。基準値が正しく読み込めているかは、既知値テスト (<code>tests/core/test_patchsets.py</code>) で確かめています。</p>
+<p><span class="label">このツールでは</span>: <code>colorchecker24</code> プリセットは、colour-science に収録されている「2014 年 11 月以降」の基準値 (D50 の xyY) を Lab に変換して使っています。
+JSON の <code>source</code> に出典を書いています。</p>
 </div>
 
 <h3 id="charts">このツールのチャート<a class="anchor" href="#charts" aria-label="この節へのリンク">#</a></h3>
 
-<p>ColorChecker のほかにも、次のチャートを選べます (<code>--preset</code>)。各チャートの Lab 値は <a href="reports/charts.html">チャート一覧</a> で見られます。</p>
+<p>ColorChecker のほかにも、次のようなチャートがあります。</p>
 
-<div class="table-wrap"><table>
-<thead><tr><th>プリセット</th><th class="num">色数</th><th>どんなチャートか</th></tr></thead>
-<tbody>
-<tr><td><code>colorchecker24</code></td><td class="num">24</td><td>ColorChecker Classic。2014 年 11 月以降の配合の基準値</td></tr>
-<tr><td><code>colorchecker24-before</code></td><td class="num">24</td><td>同じカードの、2014 年 11 月より前の配合の基準値</td></tr>
-<tr><td><code>colorchecker-sg</code></td><td class="num">140</td><td><strong>ColorChecker Digital SG</strong>。デジタルカメラの校正用に、肌色や細かいグレーを増やした 140 色の版</td></tr>
-<tr><td><code>babelcolor-avg</code></td><td class="num">24</td><td>BabelColor 社が多数の ColorChecker 24 を測って平均した値。<strong>分光反射率のデータもある</strong>ので、<a href="#methods">方法 B</a> を計算できる</td></tr>
-<tr><td><code>te226</code></td><td class="num">45</td><td><strong>TE226</strong>。Image Engineering 社のカメラ評価用チャート (45 色)。出典の値は D65 基準なので、読み込むときに Bradford で D50 に換算している</td></tr>
-<tr><td><code>gray-ramp</code></td><td class="num">21</td><td>計算で作ったグレー。L* を 0〜100 で等間隔に並べたもの (<a href="#lab">2 章</a>)</td></tr>
-</tbody>
-</table></div>
+<ul>
+<li><strong>ColorChecker Digital SG</strong>: デジタルカメラの校正用に、肌色や細かいグレーを増やした 140 色の版です</li>
+<li><strong>BabelColor Average</strong>: BabelColor 社が多数の ColorChecker 24 を測って平均した値です。分光反射率のデータもあるので、<a href="#methods">方法 B</a> を計算できます</li>
+<li><strong>TE226</strong>: Image Engineering 社の、45 色のカメラ評価用チャートです。基準値は D65 で書かれています</li>
+<li><strong>グレー階調</strong>: L* を等間隔に並べたグレーです (<a href="#lab">2 章</a>)</li>
+</ul>
+
+<p>選べる名前と色数は <a href="https://github.com/2JO-code/dev-colormanagement/blob/main/docs/commands.md#プリセット-チャートの種類">commands.md の「プリセット」</a>、Lab 値は<a href="reports/charts.html">チャート一覧</a>にあります。</p>
 </section>
 
 <!-- ============================================================ 10 -->
 <section>
-<h2 id="reliability">10. このツールの信頼性の考え方<a class="anchor" href="#reliability" aria-label="この章へのリンク">#</a></h2>
+<h2 id="video">10. 映像と HDR<a class="anchor" href="#video" aria-label="この章へのリンク">#</a></h2>
+
+<p>映像・CG でも、色空間・白・カーブの考え方は同じです。違うのは、使う規格と、明るさの扱いです。</p>
+
+<h3 id="video-spaces">映像・CG の色空間<a class="anchor" href="#video-spaces" aria-label="この節へのリンク">#</a></h3>
+
+<div class="table-wrap"><table>
+<thead><tr><th>色空間</th><th>色域の広さ</th><th>主な用途</th><th>白色点</th></tr></thead>
+<tbody>
+<tr><td>Rec.709 (ITU-R BT.709)</td><td>sRGB と同じ</td><td>HD 映像</td><td>D65</td></tr>
+<tr><td>P3-D65</td><td>Display P3 と同じ</td><td>広色域の映像の編集</td><td>D65</td></tr>
+<tr><td>Rec.2020 (ITU-R BT.2020)</td><td>P3 より広い</td><td>4K・HDR 映像</td><td>D65</td></tr>
+<tr><td>ACEScg</td><td>Rec.2020 よりやや広い</td><td>CG のレンダリング・合成</td><td>ACES の白</td></tr>
+<tr><td>ACES2065-1</td><td>人の目に見える色をすべて含む</td><td>ACES でのファイルの受け渡し</td><td>ACES の白</td></tr>
+</tbody>
+</table></div>
+
+<p><strong>ACES</strong> は、映画・CG の色管理の規格です。撮影から仕上げまで、同じ色空間で色を受け渡せます。
+ACES の白は約 6000 K で、D65 より少し黄みがあります。</p>
+
+<h3 id="video-transfer">映像のカーブ (BT.1886・PQ・HLG)<a class="anchor" href="#video-transfer" aria-label="この節へのリンク">#</a></h3>
+
+<p>映像ファイルに記録する値を<strong>信号値</strong>といいます。信号値と画面の光の強さの関係は、次の規格で決まっています。</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>名前</th><th>規格</th><th>使われる映像</th><th>特徴</th></tr></thead>
+<tbody>
+<tr><td>BT.1886</td><td>ITU-R BT.1886</td><td>SDR (従来の明るさの映像)</td><td>画面の黒を 0 とみなすと、2.4 乗のカーブになる</td></tr>
+<tr><td>PQ</td><td>ITU-R BT.2100</td><td>HDR (主に配信・映画)</td><td>信号値が、画面の明るさそのもの (最大 10000 nit) を表す</td></tr>
+<tr><td>HLG</td><td>ITU-R BT.2100</td><td>HDR (主に放送)</td><td>同じ信号値でも、画面の最大の明るさに合わせて明るさが変わる</td></tr>
+</tbody>
+</table></div>
+
+<p><strong>HDR</strong> (High Dynamic Range) は、従来より明るい光まで表せる映像です。
+<strong>nit</strong> (ニト) は画面の明るさの単位で、cd/m² と同じ意味です。</p>
+
+<h3 id="hdr-white">HDR の基準の白<a class="anchor" href="#hdr-white" aria-label="この節へのリンク">#</a></h3>
+
+<p>HDR では、信号値の最大は「白」ではありません。白い紙などの普通の白より、ずっと明るい光まで表せるからです。
+そこで、普通の白を何 nit で表示するかを決めておきます。これを<strong>基準の白</strong>といいます。</p>
+
+<p>ITU-R BT.2408 は、基準の白を <strong>203 nit</strong> としています。信号値では PQ で 58%、HLG で 75% です。
+HLG の値は、最大 1000 nit の画面の場合です。</p>
+
+<h3 id="delta-ictcp">ΔICtCp — HDR 向けの色の差<a class="anchor" href="#delta-ictcp" aria-label="この節へのリンク">#</a></h3>
+
+<p>Lab と ΔE2000 は、白い紙までの明るさの色を比べるために作られました。HDR のとても明るい色には向きません。</p>
+
+<p>そのため HDR では、ITU-R BT.2124 が定める <strong>ΔICtCp</strong> (ΔE<sub>ITP</sub> とも書く) を使います。
+1 が、最も見分けやすい条件でやっと気づく差にあたります。</p>
+
+<div class="in-tool">
+<p><span class="label">このツールでは</span>: 映像・CG の色空間は、リニア値の EXR で書くのが既定です。
+Rec.709 と Rec.2020 は、<code>--transfer</code> を付けると信号値の 16bit TIFF にも書けます。
+カーブは、画面に出る光を基準にした式 (表示側の式) を使います。基準の白は 203 nit です。
+使い方は <a href="https://github.com/2JO-code/dev-colormanagement/blob/main/docs/commands.md#映像cg-用に作る">commands.md の「映像・CG 用に作る」</a>にあります。</p>
+</div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section>
+<h2 id="reliability">11. このツールの信頼性の考え方<a class="anchor" href="#reliability" aria-label="この章へのリンク">#</a></h2>
 
 <p>ここまでの知識をもとに、colorbench がなぜこう作られているかをまとめます (ツールの <code>CLAUDE.md</code> の「色管理の約束事」を説明したものです)。</p>
 
@@ -501,7 +568,7 @@ JSON の <code>source</code> に出典を書いています。基準値が正し
    └──────────── ΔE2000 で比べる ◀────────────┘</code></pre>
 
 <p>作った値を逆方向に変換して基準と比べる (<strong>往復検証、round-trip</strong>) ことで、どれだけ正確に作れたかを数字で示します。
-その結果を PNG と一緒に JSON で残し、<strong>JSON の値が画像のピクセルと一致すること</strong>をテストで確かめています。</p>
+その結果を画像と一緒に JSON で残し、<strong>JSON の値が画像のピクセルと一致すること</strong>をテストで確かめています。</p>
 
 <h3 id="rule-7">約束 7. 追加したら必ずテストする<a class="anchor" href="#rule-7" aria-label="この節へのリンク">#</a></h3>
 
@@ -520,13 +587,17 @@ JSON の <code>source</code> に出典を書いています。基準値が正し
 <section>
 <h2 id="glossary">用語索引<a class="anchor" href="#glossary" aria-label="用語索引へのリンク">#</a></h2>
 
+<p>英字・記号、五十音の順に並べています。</p>
+
 <div class="table-wrap"><table>
 <thead><tr><th>用語</th><th>一言で</th><th>章</th></tr></thead>
 <tbody>
 <tr><td>A (照明 A)</td><td>白熱電球の光 (2856 K) を表す標準イルミナント</td><td><a href="#white-list">3</a></td></tr>
+<tr><td>ACES</td><td>映画・CG の色管理の規格</td><td><a href="#video-spaces">10</a></td></tr>
 <tr><td>Adobe RGB</td><td>写真・印刷向けの広い RGB 色空間</td><td><a href="#color-space">1</a></td></tr>
 <tr><td>BabelColor Average</td><td>多数の ColorChecker を測った平均値。分光データ付き</td><td><a href="#charts">9</a></td></tr>
 <tr><td>Bradford</td><td>ICC が採用している色順応の計算方法</td><td><a href="#white">3</a></td></tr>
+<tr><td>BT.1886</td><td>従来の明るさ (SDR) の映像のカーブ</td><td><a href="#video-transfer">10</a></td></tr>
 <tr><td>C (照明 C)</td><td>昔の昼光の標準イルミナント</td><td><a href="#white-list">3</a></td></tr>
 <tr><td>CAT</td><td>色順応変換。白の違いを換算する計算</td><td><a href="#white">3</a></td></tr>
 <tr><td>CCTF</td><td>ガンマ (トーンカーブ) の正式名</td><td><a href="#gamma">5</a></td></tr>
@@ -537,30 +608,41 @@ JSON の <code>source</code> に出典を書いています。基準値が正し
 <tr><td>D50 / D65</td><td>基準の白 (5000 K / 6500 K の昼光)</td><td><a href="#white">3</a></td></tr>
 <tr><td>D55 / D75</td><td>5500 K / 7500 K の昼光の白</td><td><a href="#white-list">3</a></td></tr>
 <tr><td>Display P3</td><td>Apple 製品などの広色域ディスプレイ向け色空間</td><td><a href="#color-space">1</a></td></tr>
-<tr><td>TE226</td><td>Image Engineering 社の 45 色のカメラ評価用チャート</td><td><a href="#charts">9</a></td></tr>
+<tr><td>EXR</td><td>CG・映画で使う、リニア値を保存する画像形式</td><td><a href="#gamma">5</a></td></tr>
 <tr><td>half-up</td><td>x.5 を常に切り上げる四捨五入</td><td><a href="#half-up">7</a></td></tr>
+<tr><td>HDR</td><td>従来より明るい光まで表せる映像</td><td><a href="#video-transfer">10</a></td></tr>
+<tr><td>HLG</td><td>主に放送で使う HDR のカーブ</td><td><a href="#video-transfer">10</a></td></tr>
 <tr><td>ICC プロファイル</td><td>色の解釈のしかたを伝える説明書ファイル</td><td><a href="#icc">4</a></td></tr>
 <tr><td>Lab (L*a*b*)</td><td>見た目の差に近い数値で色を表す方法</td><td><a href="#lab">2</a></td></tr>
+<tr><td>nit</td><td>画面の明るさの単位 (cd/m²)</td><td><a href="#video-transfer">10</a></td></tr>
 <tr><td>PCS</td><td>ICC で色を変換するときの共通の言葉 (D50 基準)</td><td><a href="#pcs">4</a></td></tr>
+<tr><td>PQ</td><td>主に配信・映画で使う HDR のカーブ</td><td><a href="#video-transfer">10</a></td></tr>
+<tr><td>Rec.709</td><td>HD 映像の標準の色空間</td><td><a href="#video-spaces">10</a></td></tr>
+<tr><td>Rec.2020</td><td>4K・HDR 映像の広い色空間</td><td><a href="#video-spaces">10</a></td></tr>
 <tr><td>sRGB</td><td>一般的なモニター・Web の標準色空間</td><td><a href="#color-space">1</a></td></tr>
+<tr><td>TE226</td><td>Image Engineering 社の 45 色のカメラ評価用チャート</td><td><a href="#charts">9</a></td></tr>
 <tr><td>XYZ</td><td>人の目の感度に基づく色の表し方。色空間の通訳</td><td><a href="#xyz">2</a></td></tr>
 <tr><td>ΔE2000</td><td>人の見え方に近い色の差</td><td><a href="#delta-e">8</a></td></tr>
-<tr><td>ガンマ</td><td>暗部に多くの段階を割り当てるカーブ</td><td><a href="#gamma">5</a></td></tr>
+<tr><td>ΔICtCp</td><td>HDR 向けの色の差</td><td><a href="#delta-ictcp">10</a></td></tr>
 <tr><td>色温度</td><td>光の色を温度 (K) で表したもの。大きいほど青白い</td><td><a href="#white">3</a></td></tr>
-<tr><td>往復検証 (round-trip)</td><td>変換して戻し、元と比べて確かめること</td><td><a href="#rule-6">10</a></td></tr>
+<tr><td>色空間</td><td>RGB の数字を色に結び付ける約束</td><td><a href="#color-space">1</a></td></tr>
+<tr><td>色順応</td><td>光の色に目が慣れる働き。またその換算</td><td><a href="#adaptation">3</a></td></tr>
+<tr><td>往復検証 (round-trip)</td><td>変換して戻し、元と比べて確かめること</td><td><a href="#rule-6">11</a></td></tr>
 <tr><td>観測者 (標準観測者)</td><td>XYZ の計算に使う、人の目の感度の数表</td><td><a href="#observer">3</a></td></tr>
+<tr><td>ガンマ</td><td>暗部に多くの段階を割り当てるカーブ</td><td><a href="#gamma">5</a></td></tr>
+<tr><td>基準の白 (HDR)</td><td>HDR で普通の白を表示する明るさ (203 nit)</td><td><a href="#hdr-white">10</a></td></tr>
 <tr><td>クリップ</td><td>範囲外の値を端に切り詰めること</td><td><a href="#clipping">7</a></td></tr>
 <tr><td>コード値</td><td>画像に書き込まれる整数 (8bit なら 0〜255)</td><td><a href="#rgb-numbers">1</a></td></tr>
 <tr><td>色域</td><td>色空間が表せる色の範囲</td><td><a href="#gamut">1</a></td></tr>
-<tr><td>色空間</td><td>RGB の数字を色に結び付ける約束</td><td><a href="#color-space">1</a></td></tr>
-<tr><td>色順応</td><td>光の色に目が慣れる働き。またその換算</td><td><a href="#adaptation">3</a></td></tr>
-<tr><td>白色点</td><td>「何を白とみなすか」の基準</td><td><a href="#white">3</a></td></tr>
 <tr><td>導出行列</td><td>原色と白色点から計算した、丸めていない変換行列</td><td><a href="#derived-matrix">6</a></td></tr>
 <tr><td>ニュートラル</td><td>色みがない (a*=b*=0、R=G=B) こと</td><td><a href="#lab">2</a></td></tr>
+<tr><td>白色点</td><td>「何を白とみなすか」の基準</td><td><a href="#white">3</a></td></tr>
 <tr><td>ビット深度</td><td>1 色あたりの段階数を決めるビット数</td><td><a href="#quantization">7</a></td></tr>
+<tr><td>標準イルミナント</td><td>基準になる光。D50 や D65 など</td><td><a href="#white-d50-d65">3</a></td></tr>
 <tr><td>分光反射率</td><td>物が波長ごとに光を何 % 跳ね返すか</td><td><a href="#spectral">3</a></td></tr>
 <tr><td>分光分布</td><td>光に波長ごとの強さがどれだけ含まれるか</td><td><a href="#white-list">3</a></td></tr>
 <tr><td>方法 A / 方法 B</td><td>色順応で換算した値 / 分光から計算した値</td><td><a href="#methods">3</a></td></tr>
+<tr><td>リニア値</td><td>光の強さに比例した値</td><td><a href="#gamma">5</a></td></tr>
 <tr><td>量子化</td><td>なめらかな値を段階のある整数に丸めること</td><td><a href="#quantization">7</a></td></tr>
 </tbody>
 </table></div>
